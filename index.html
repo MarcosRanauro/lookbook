@@ -1031,16 +1031,6 @@ function initIAView() {
   }
 }
 
-function setupOccasionButtons() {
-  document.querySelectorAll('.occ-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.occ-btn').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      selectedOccasion = btn.dataset.occ;
-      updateGenerateBtn();
-    });
-  });
-}
 
 function updateGenerateBtn() {
   const btn = document.getElementById('generate-btn');
@@ -1112,6 +1102,24 @@ function setManualWeather() {
   updateGenerateBtn();
 }
 
+// IDs já sugeridos na sessão atual — resetam ao trocar de ocasião
+let suggestedIds = [];
+
+// Reset ao trocar ocasião
+function setupOccasionButtons() {
+  document.querySelectorAll('.occ-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.occ-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedOccasion = btn.dataset.occ;
+      suggestedIds = []; // reset ao trocar ocasião
+      document.getElementById('ia-result').innerHTML = '';
+      document.getElementById('generate-btn').textContent = 'SUGERIR OUTFIT';
+      updateGenerateBtn();
+    });
+  });
+}
+
 async function generateOutfit() {
   if (!weatherData || !selectedOccasion) return;
   const btn = document.getElementById('generate-btn');
@@ -1122,7 +1130,13 @@ async function generateOutfit() {
   resultEl.innerHTML = '';
 
   const filtered = OUTFITS.filter(o => o.occasions.includes(selectedOccasion));
-  const outfitList = filtered.map(o =>
+
+  // Se já sugeriu todos os outfits disponíveis, reinicia o ciclo
+  if (suggestedIds.length >= filtered.length) suggestedIds = [];
+
+  // Remove já sugeridos da lista enviada à IA
+  const available = filtered.filter(o => !suggestedIds.includes(o.id));
+  const outfitList = available.map(o =>
     `ID:${o.id} | "${o.styleName} — ${o.title}" | Estilos: ${o.styles.join(', ')} | Peças: ${o.pieces.map(p=>p.code+'('+p.desc+')').join('; ')}`
   ).join('\n');
 
@@ -1133,13 +1147,17 @@ async function generateOutfit() {
                   isCold ? 'frio (abaixo de 18°C), preferir calças e camadas' :
                   'temperatura agradável (18-28°C)';
 
+  const exclusionNote = suggestedIds.length > 0
+    ? `\nIMPORTANTE: Os IDs ${suggestedIds.join(', ')} já foram sugeridos nessa sessão. NÃO repita nenhum deles. Escolha obrigatoriamente um ID diferente da lista abaixo.`
+    : '';
+
   const prompt = `Você é consultor de moda pessoal especializado em streetwear. Seu cliente é Marcos, 1.80m, 88kg.
 
 CLIMA: ${weatherData.temp}°C, sensação ${weatherData.feels}°C, ${WEATHER_DESC[weatherData.code]||''} em ${weatherData.city}. Clima ${tempCtx}${isRainy ? '. CHOVENDO — evitar Campus camurça (T5) e cargo aberto.' : ''}.
 
-OCASIÃO: ${OCCASION_NAMES[selectedOccasion]}
+OCASIÃO: ${OCCASION_NAMES[selectedOccasion]}${exclusionNote}
 
-OUTFITS DISPONÍVEIS:
+OUTFITS DISPONÍVEIS (escolha APENAS entre estes):
 ${outfitList}
 
 Escolha o melhor outfit para o clima e ocasião. Se quente: prefira shorts. Se frio: prefira calças. Se chuva: evite T5.
@@ -1161,8 +1179,15 @@ Responda SOMENTE em JSON válido sem markdown:
     let parsed;
     try { parsed = JSON.parse(raw.replace(/```json|```/g,'').trim()); }
     catch { throw new Error('Resposta inválida da IA'); }
-    const outfit = OUTFITS.find(o => o.id === parsed.outfit_id);
+
+    // Segurança extra: se a IA ignorar a instrução e repetir, força um aleatório
+    let outfit = OUTFITS.find(o => o.id === parsed.outfit_id);
+    if (!outfit || suggestedIds.includes(parsed.outfit_id)) {
+      outfit = available[Math.floor(Math.random() * available.length)];
+    }
     if (!outfit) throw new Error('Outfit não encontrado');
+
+    suggestedIds.push(outfit.id);
     renderIAResult(outfit, parsed.reasoning);
   } catch(err) {
     resultEl.innerHTML = `<div class="ia-error">⚠ ${err.message||'Erro ao consultar IA. Tente novamente.'}</div>`;
