@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MARCOS">
+<link rel="manifest" id="pwa-manifest">
+<title>MARCOS — LOOKBOOK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:      #0a0a0a;
+  --black2:     #111111;
+  --black3:     #181818;
+  --black4:     #222222;
+  --black5:     #2a2a2a;
+  --gold:       #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim:   #7a6230;
+  --gold-glow:  rgba(201,168,76,0.12);
+  --gold-border:rgba(201,168,76,0.22);
+  --white:      #f0ece4;
+  --white-dim:  rgba(240,236,228,0.55);
+  --white-faint:rgba(240,236,228,0.07);
+  --red:        #c0443a;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{background:var(--black);color:var(--white);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;}
+
+/* GRAIN */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.45;}
+
+/* ═══════════════════════════════
+   NAV TABS
+═══════════════════════════════ */
+.nav-tabs{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  display:flex;
+  background:rgba(10,10,10,0.97);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--gold-border);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+.nav-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:12px 4px 10px;cursor:pointer;
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;
+  color:var(--white-dim);gap:5px;transition:color .2s;
+  text-transform:uppercase;
+}
+.nav-tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;}
+.nav-tab.active{color:var(--gold);}
+.nav-tab:active{opacity:.7;}
+
+/* ═══════════════════════════════
+   HEADER
+═══════════════════════════════ */
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,10,10,0.96);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--gold-border);
+  padding:0 18px;
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:15px 0 9px;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:6px;color:var(--white);line-height:1;}
+.logo em{color:var(--gold);font-style:normal;}
+.header-meta{font-size:9px;color:var(--gold-dim);letter-spacing:2px;text-align:right;line-height:1.7;}
+.outfit-count{font-family:'Cormorant Garamond',serif;font-size:11px;color:var(--white-dim);letter-spacing:.5px;padding:0 0 12px;}
+.outfit-count strong{color:var(--gold);font-weight:600;}
+
+/* FILTER ROWS */
+.filters-wrapper{padding-bottom:12px;}
+.filter-label{font-size:8px;letter-spacing:3px;color:var(--gold-dim);margin-bottom:5px;text-transform:uppercase;}
+.filter-section{margin-bottom:8px;}
+.filter-row{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.filter-row::-webkit-scrollbar{display:none;}
+.filter-btn{
+  flex-shrink:0;padding:5px 11px;border-radius:2px;
+  border:1px solid var(--gold-border);background:transparent;
+  color:var(--white-dim);font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:1.2px;cursor:pointer;
+  transition:all .18s ease;white-space:nowrap;
+}
+.filter-btn.active{background:var(--gold);color:var(--black);border-color:var(--gold);}
+.filter-btn:active{transform:scale(.96);}
+
+/* ═══════════════════════════════
+   VIEWS
+═══════════════════════════════ */
+.view{display:none;padding:14px 14px 90px;}
+.view.active{display:block;}
+.view-closet{display:none;padding:0 0 90px;}
+.view-closet.active{display:block;}
+.view-ia{display:none;padding:0 0 90px;}
+.view-ia.active{display:block;}
+
+/* IA VIEW */
+.ia-header{padding:18px 18px 14px;border-bottom:1px solid var(--gold-border);background:rgba(10,10,10,.96);backdrop-filter:blur(20px);position:sticky;top:0;z-index:50;}
+.ia-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:4px;color:var(--white);}
+.ia-subtitle{font-size:9px;color:var(--gold-dim);letter-spacing:2px;margin-top:3px;}
+.weather-widget{margin:14px 14px 0;padding:14px;background:var(--black2);border:1px solid var(--gold-border);border-radius:4px;display:flex;align-items:center;gap:14px;}
+.weather-icon{font-size:32px;line-height:1;flex-shrink:0;}
+.weather-info{flex:1;}
+.weather-city{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--white);}
+.weather-temp{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--gold);letter-spacing:1px;line-height:1;}
+.weather-desc{font-size:9px;color:var(--white-dim);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+.weather-loading{font-size:10px;color:var(--gold-dim);letter-spacing:2px;animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+.occasion-selector{padding:14px 14px 0;}
+.selector-label{font-size:8px;letter-spacing:3px;color:var(--gold-dim);text-transform:uppercase;margin-bottom:8px;}
+.occasion-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.occ-btn{padding:12px 10px;border-radius:3px;border:1px solid var(--gold-border);background:var(--black2);color:var(--white-dim);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .18s;text-align:left;display:flex;align-items:center;gap:8px;}
+.occ-btn .occ-emoji{font-size:16px;}
+.occ-btn.selected{background:var(--gold-glow);border-color:var(--gold);color:var(--white);}
+.occ-btn:active{transform:scale(.97);}
+.generate-wrap{padding:16px 14px 0;}
+.generate-btn{width:100%;padding:15px;border-radius:3px;background:var(--gold);color:var(--black);font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:4px;cursor:pointer;border:none;transition:all .2s;position:relative;overflow:hidden;}
+.generate-btn:disabled{opacity:.4;cursor:not-allowed;}
+.generate-btn:not(:disabled):active{transform:scale(.98);}
+.generate-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);}
+.generate-btn.loading::after{animation:shimmer 1.2s infinite;}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.result-card{margin:14px 14px 0;background:var(--black2);border:1px solid rgba(201,168,76,.35);border-radius:4px;overflow:hidden;animation:fadeUp .4s ease both;}
+.result-hero{padding:16px;background:linear-gradient(135deg,var(--black2),rgba(201,168,76,.06));border-bottom:1px solid var(--gold-border);}
+.result-label{font-size:8px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:6px;}
+.result-number{font-family:'Bebas Neue',sans-serif;font-size:64px;color:rgba(201,168,76,.12);line-height:.9;float:right;margin-left:8px;}
+.result-style{font-size:9px;color:var(--gold-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.result-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;color:var(--white);line-height:1;margin-bottom:8px;}
+.result-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;}
+.result-photos{display:flex;gap:5px;margin-top:10px;}
+.result-photo{width:60px;height:72px;border-radius:2px;overflow:hidden;border:1px solid var(--gold-border);background:var(--black3);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.result-photo img{width:100%;height:100%;object-fit:cover;}
+.result-photo-code{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--gold-dim);}
+.ai-reasoning{padding:14px 16px;}
+.ai-reasoning-label{font-size:8px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.ai-reasoning-label::after{content:'';flex:1;height:1px;background:var(--gold-border);}
+.ai-text{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--white);line-height:1.8;font-style:italic;}
+.ai-text.streaming::after{content:'▋';color:var(--gold);animation:blink .6s step-end infinite;}
+@keyframes blink{50%{opacity:0}}
+.result-pieces{padding:0 16px 16px;}
+.result-piece-row{display:grid;grid-template-columns:58px 26px 1fr;align-items:start;gap:7px;padding:8px 9px;background:var(--black3);border-radius:3px;border-left:2px solid var(--gold);margin-bottom:6px;}
+.ia-error{margin:14px;padding:12px 14px;background:rgba(192,68,58,.1);border:1px solid rgba(192,68,58,.3);border-radius:3px;font-size:11px;color:#e08070;letter-spacing:.5px;line-height:1.6;}
+
+/* ═══════════════════════════════
+   OUTFIT GRID
+═══════════════════════════════ */
+.outfit-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:480px;margin:0 auto;}
+
+/* CARD */
+.outfit-card{
+  background:var(--black2);
+  border:1px solid var(--gold-border);
+  border-radius:4px;overflow:hidden;cursor:pointer;
+  transition:border-color .25s;
+  animation:fadeUp .4s ease both;
+}
+.outfit-card.expanded{grid-column:1/-1;border-color:rgba(201,168,76,.5);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* CARD COMPACT */
+.card-compact{padding:12px 11px;position:relative;}
+.card-number{
+  font-family:'Bebas Neue',sans-serif;font-size:28px;
+  color:rgba(201,168,76,.13);line-height:1;
+  position:absolute;top:7px;right:9px;letter-spacing:1px;
+}
+.card-style-name{font-size:8px;color:var(--gold-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--white);letter-spacing:2px;line-height:1.1;margin-bottom:7px;padding-right:26px;}
+
+/* PIECE PHOTOS STRIP */
+.photo-strip{display:flex;gap:4px;margin-bottom:9px;}
+.photo-thumb{
+  width:42px;height:48px;border-radius:2px;overflow:hidden;
+  border:1px solid rgba(201,168,76,.15);
+  background:var(--black3);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;position:relative;
+}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;}
+.photo-thumb-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;height:100%;gap:2px;
+}
+.photo-thumb-empty .pt-code{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--gold-dim);letter-spacing:1px;}
+.photo-thumb-empty .pt-dot{width:4px;height:4px;border-radius:50%;background:var(--gold-dim);opacity:.4;}
+
+.color-palette{display:flex;gap:4px;margin-bottom:9px;}
+.color-dot{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.08);}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.tag{font-size:8px;letter-spacing:1.2px;padding:2px 5px;border-radius:1px;text-transform:uppercase;font-family:'DM Mono',monospace;}
+.tag-neutro{background:rgba(122,138,122,.18);color:#7a8a7a;border:1px solid rgba(122,138,122,.28);}
+.tag-statement{background:rgba(201,168,76,.13);color:var(--gold);border:1px solid rgba(201,168,76,.28);}
+.tag-retro{background:rgba(160,120,80,.18);color:#a07850;border:1px solid rgba(160,120,80,.28);}
+.tag-casual{background:rgba(106,128,144,.18);color:#6a8090;border:1px solid rgba(106,128,144,.28);}
+.tag-cor-forte{background:rgba(154,90,90,.18);color:#c07070;border:1px solid rgba(154,90,90,.28);}
+.tag-conjunto{background:rgba(122,106,154,.18);color:#9a8aba;border:1px solid rgba(122,106,154,.28);}
+
+/* CARD EXPANDED */
+.card-expanded{display:none;border-top:1px solid rgba(201,168,76,.14);animation:expandIn .28s ease forwards;}
+@keyframes expandIn{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+.outfit-card.expanded .card-expanded{display:block;}
+
+/* PHOTO GALLERY — expanded */
+.photo-gallery{
+  display:flex;gap:6px;padding:14px 14px 0;
+  overflow-x:auto;scrollbar-width:none;
+}
+.photo-gallery::-webkit-scrollbar{display:none;}
+.gallery-item{flex-shrink:0;width:110px;position:relative;}
+.gallery-photo{
+  width:110px;height:130px;border-radius:3px;overflow:hidden;
+  border:1px solid var(--gold-border);background:var(--black3);
+  display:flex;align-items:center;justify-content:center;
+}
+.gallery-photo img{width:100%;height:100%;object-fit:cover;}
+.gallery-empty{
+  width:100%;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;cursor:pointer;
+}
+.gallery-empty-icon{font-size:22px;opacity:.4;}
+.gallery-empty-code{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold-dim);letter-spacing:2px;}
+.gallery-empty-label{font-size:8px;color:var(--white-dim);letter-spacing:1px;opacity:.6;}
+.gallery-item-label{margin-top:5px;text-align:center;}
+.gallery-item-type{font-size:8px;color:var(--gold-dim);letter-spacing:2px;text-transform:uppercase;}
+.gallery-item-code{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--gold);letter-spacing:1px;}
+.gallery-item-desc{font-size:9px;color:var(--white-dim);line-height:1.4;margin-top:2px;letter-spacing:.2px;}
+
+.gallery-photo.has-photo{cursor:pointer;position:relative;}
+.gallery-photo.has-photo::after{
+  content:'✎';position:absolute;bottom:4px;right:4px;
+  background:rgba(0,0,0,.7);color:var(--gold);
+  font-size:10px;padding:2px 5px;border-radius:2px;opacity:0;
+  transition:opacity .2s;
+}
+.gallery-photo.has-photo:hover::after{opacity:1;}
+
+/* hidden file input */
+.file-input-hidden{display:none;}
+
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px 14px;opacity:.22;}
+
+/* PIECES LIST */
+.pieces-list{padding:4px 14px 0;display:flex;flex-direction:column;gap:7px;}
+.piece-row{
+  display:grid;grid-template-columns:62px 28px 1fr;
+  align-items:start;gap:7px;padding:9px 10px;
+  background:var(--black3);border-radius:3px;
+  border-left:2px solid var(--gold);
+}
+.piece-type{font-size:8px;letter-spacing:2px;color:var(--gold-dim);text-transform:uppercase;padding-top:1px;}
+.piece-code{font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--gold);letter-spacing:1px;line-height:1;}
+.piece-desc{font-size:11px;color:var(--white-dim);line-height:1.5;letter-spacing:.2px;}
+
+/* WHY BLOCK */
+.why-block{
+  margin:12px 14px;padding:12px 13px;
+  background:var(--gold-glow);border:1px solid rgba(201,168,76,.18);
+  border-radius:3px;
+}
+.why-label{font-size:8px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:5px;}
+.why-text{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--white);line-height:1.75;font-style:italic;}
+
+/* OCCASION */
+.occasion-section{padding:0 14px 14px;}
+.occasion-label{font-size:8px;letter-spacing:3px;color:var(--gold-dim);text-transform:uppercase;margin-bottom:5px;}
+.occasion-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.occasion-tag{font-size:10px;padding:4px 9px;background:var(--black4);border:1px solid rgba(240,236,228,.1);border-radius:2px;color:var(--white-dim);letter-spacing:.3px;}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:50px 20px;color:var(--white-dim);}
+.empty-icon{font-size:28px;margin-bottom:10px;display:block;}
+.empty-state p{font-size:11px;letter-spacing:2px;}
+
+/* ═══════════════════════════════
+   CLOSET VIEW
+═══════════════════════════════ */
+.closet-header{
+  padding:16px 18px 12px;
+  border-bottom:1px solid var(--gold-border);
+  background:rgba(10,10,10,.96);
+  backdrop-filter:blur(20px);
+  position:sticky;top:0;z-index:50;
+}
+.closet-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:4px;color:var(--white);}
+.closet-subtitle{font-size:9px;color:var(--gold-dim);letter-spacing:2px;margin-top:3px;}
+.closet-stats{display:flex;gap:16px;margin-top:10px;}
+.closet-stat{text-align:center;}
+.closet-stat-num{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:1px;line-height:1;}
+.closet-stat-label{font-size:8px;color:var(--white-dim);letter-spacing:1.5px;text-transform:uppercase;}
+
+.closet-section{padding:16px 14px 0;}
+.closet-section-title{
+  font-size:8px;letter-spacing:4px;color:var(--gold);
+  text-transform:uppercase;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px;
+}
+.closet-section-title::after{content:'';flex:1;height:1px;background:var(--gold-border);}
+
+.pieces-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:4px;}
+.piece-card{
+  background:var(--black2);border:1px solid var(--gold-border);
+  border-radius:3px;overflow:hidden;cursor:pointer;
+  transition:border-color .2s;position:relative;
+}
+.piece-card:active{transform:scale(.97);}
+.piece-card.has-photo{border-color:rgba(201,168,76,.4);}
+.piece-photo{
+  width:100%;aspect-ratio:3/4;background:var(--black3);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+}
+.piece-photo img{width:100%;height:100%;object-fit:cover;}
+.piece-photo-empty{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;height:100%;gap:4px;
+}
+.piece-photo-empty .add-icon{font-size:16px;opacity:.3;}
+.piece-info{padding:5px 6px;}
+.piece-info-code{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--gold);letter-spacing:1px;line-height:1;}
+.piece-info-desc{font-size:8px;color:var(--white-dim);line-height:1.3;margin-top:1px;letter-spacing:.1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* delete btn on piece card */
+.piece-delete{
+  position:absolute;top:4px;right:4px;
+  background:rgba(0,0,0,.75);border:1px solid rgba(192,68,58,.5);
+  color:var(--red);font-size:10px;border-radius:2px;
+  padding:2px 5px;cursor:pointer;display:none;z-index:10;
+  font-family:'DM Mono',monospace;
+}
+.piece-card.has-photo:hover .piece-delete,
+.piece-card.has-photo:focus-within .piece-delete{display:block;}
+.piece-card.has-photo .piece-photo-empty{display:none;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--black3);border:1px solid var(--gold-border);
+  color:var(--white);font-size:11px;letter-spacing:1px;
+  padding:10px 20px;border-radius:3px;z-index:9000;
+  opacity:0;transition:all .3s ease;pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* scrollbar */
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-track{background:var(--black);}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:1px;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER (lookup view only) ═══════════════ -->
+<header id="lookbook-header">
+  <div class="header-top">
+    <div class="logo">MAR<em>C</em>OS</div>
+    <div class="header-meta">1.80m — 88kg<br>STREETWEAR / SPORTWEAR</div>
+  </div>
+  <div class="outfit-count">Exibindo <strong id="count">39</strong> outfits</div>
+  <div class="filters-wrapper">
+    <div class="filter-section">
+      <div class="filter-label">Estilo</div>
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="style" data-value="all">Todos</button>
+        <button class="filter-btn" data-filter="style" data-value="Neutro">Neutro</button>
+        <button class="filter-btn" data-filter="style" data-value="Statement">Statement</button>
+        <button class="filter-btn" data-filter="style" data-value="Retrô">Retrô</button>
+        <button class="filter-btn" data-filter="style" data-value="Casual">Casual</button>
+        <button class="filter-btn" data-filter="style" data-value="Cor Forte">Cor Forte</button>
+        <button class="filter-btn" data-filter="style" data-value="Conjunto">Conjunto</button>
+      </div>
+    </div>
+    <div class="filter-section">
+      <div class="filter-label">Ocasião</div>
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="occasion" data-value="all">Todas</button>
+        <button class="filter-btn" data-filter="occasion" data-value="dia">☀️ Dia a Dia</button>
+        <button class="filter-btn" data-filter="occasion" data-value="shopping">🛍 Shopping</button>
+        <button class="filter-btn" data-filter="occasion" data-value="aniversario">🎂 Aniversário</button>
+        <button class="filter-btn" data-filter="occasion" data-value="noturna">🌙 Noturna</button>
+        <button class="filter-btn" data-filter="occasion" data-value="amigos">🤝 Amigos</button>
+        <button class="filter-btn" data-filter="occasion" data-value="viagem">✈️ Viagem</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════ LOOKBOOK VIEW ═══════════════ -->
+<div class="view active" id="view-lookbook">
+  <div class="outfit-grid" id="outfit-grid"></div>
+</div>
+
+<!-- ═══════════════ CLOSET VIEW ═══════════════ -->
+<div class="view-closet" id="view-closet">
+  <div class="closet-header">
+    <div class="closet-title">CLOSET</div>
+    <div class="closet-subtitle">TOQUE EM UMA PEÇA PARA ADICIONAR FOTO</div>
+    <div class="closet-stats">
+      <div class="closet-stat"><div class="closet-stat-num" id="stat-total">47</div><div class="closet-stat-label">Peças</div></div>
+      <div class="closet-stat"><div class="closet-stat-num" id="stat-photos">0</div><div class="closet-stat-label">Fotos</div></div>
+      <div class="closet-stat"><div class="closet-stat-num" id="stat-outfits">39</div><div class="closet-stat-label">Outfits</div></div>
+    </div>
+  </div>
+  <div id="closet-content"></div>
+</div>
+
+<!-- IA VIEW -->
+<div class="view-ia" id="view-ia">
+  <div class="ia-header">
+    <div class="ia-title">OUTFIT DO DIA</div>
+    <div class="ia-subtitle">IA + CLIMA + OCASIÃO</div>
+  </div>
+  <div id="weather-container">
+    <div class="weather-widget">
+      <div class="weather-icon">⏳</div>
+      <div class="weather-info"><div class="weather-loading">DETECTANDO LOCALIZAÇÃO...</div></div>
+    </div>
+  </div>
+  <div class="occasion-selector">
+    <div class="selector-label">Qual é a ocasião?</div>
+    <div class="occasion-grid">
+      <button class="occ-btn" data-occ="dia"><span class="occ-emoji">☀️</span>Dia a Dia</button>
+      <button class="occ-btn" data-occ="shopping"><span class="occ-emoji">🛍</span>Shopping</button>
+      <button class="occ-btn" data-occ="aniversario"><span class="occ-emoji">🎂</span>Aniversário</button>
+      <button class="occ-btn" data-occ="noturna"><span class="occ-emoji">🌙</span>Saída Noturna</button>
+      <button class="occ-btn" data-occ="amigos"><span class="occ-emoji">🤝</span>Rolê Amigos</button>
+      <button class="occ-btn" data-occ="viagem"><span class="occ-emoji">✈️</span>Viagem</button>
+    </div>
+  </div>
+  <div class="generate-wrap">
+    <button class="generate-btn" id="generate-btn" disabled onclick="generateOutfit()">SUGERIR OUTFIT</button>
+  </div>
+  <div id="ia-result"></div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- Hidden file input -->
+<input type="file" class="file-input-hidden" id="file-input" accept="image/*">
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- NAV TABS -->
+<nav class="nav-tabs">
+  <div class="nav-tab active" data-view="lookbook" onclick="switchView('lookbook')">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h8"/><rect x="14" y="12" width="6" height="8" rx="1"/></svg>
+    Lookbook
+  </div>
+  <div class="nav-tab" data-view="closet" onclick="switchView('closet')">
+    <svg viewBox="0 0 24 24"><path d="M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4z"/></svg>
+    Closet
+  </div>
+  <div class="nav-tab" data-view="ia" onclick="switchView('ia')">
+    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+    Outfit IA
+  </div>
+</nav>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const OUTFITS = [
+  {id:1,styleName:"Daily Clean",title:"CINZA TOTAL",styles:["Conjunto","Neutro"],pieces:[{type:"Blusa",code:"B10",desc:"Cinza mescla waffle oversized"},{type:"Short",code:"S1",desc:"Cinza mescla waffle — conjunto com B10"},{type:"Tênis",code:"T5",desc:"Adidas Campus cinza, listras brancas"}],why:"Conjunto oficial B10+S1 em monocromático cinza. O Campus em camurça eleva a textura. Outfit coeso sem esforço.",occasions:["dia","amigos","shopping"],colors:["#8a8a8a","#9e9e9e","#c0c0c0"]},
+  {id:2,styleName:"Tone-on-Tone",title:"VERDE SAGE SET",styles:["Conjunto","Neutro"],pieces:[{type:"Blusa",code:"B13",desc:"Verde sage waffle oversized"},{type:"Short",code:"S4",desc:"Verde sage waffle — conjunto com B13"},{type:"Tênis",code:"T5",desc:"Campus cinza — quebra o monocromático"}],why:"Conjunto B13+S4 é o combo mais fácil do armário. O Campus cinza é a escolha certa — não compete, equilibra.",occasions:["dia","amigos","shopping"],colors:["#7a8f76","#8fa98a","#9e9e9e"]},
+  {id:3,styleName:"Earth Tone",title:"BEGE + MARROM",styles:["Neutro","Retrô"],pieces:[{type:"Blusa",code:"B16",desc:"Bege areia oversized minimalista"},{type:"Calça",code:"C3",desc:"Cargo marrom chocolate largo"},{type:"Tênis",code:"T6",desc:"Adidas SFTM bege/cáqui/cinza"}],why:"Paleta 100% terra. B16 minimalista + C3 com volume + T6 técnico criam camadas de interesse sem conflito de cores.",occasions:["dia","shopping","amigos","viagem"],colors:["#c8b090","#6b4226","#b0a080"]},
+  {id:4,styleName:"Statement Piece",title:"JAPAN JERSEY",styles:["Statement"],pieces:[{type:"Blusa",code:"B4",desc:"Jersey Japan branco/preto diagonal"},{type:"Short",code:"S2",desc:"Preto mesh basquete"},{type:"Tênis",code:"T1",desc:"Ultra Boost all white"}],why:"Jersey é a peça principal — tudo embaixo é neutro pra não brigar. S2 preto e T1 branco criam contraste limpo. Não adicione mais nada.",occasions:["amigos","shopping","aniversario"],colors:["#f0f0f0","#1a1a1a","#ffffff"]},
+  {id:5,styleName:"Statement Piece",title:"PERU JERSEY",styles:["Statement"],pieces:[{type:"Blusa",code:"B1",desc:"Jersey Peru preto neon multicolor"},{type:"Calça",code:"C1",desc:"Jeans cinza claro reto — neutraliza"},{type:"Tênis",code:"T5",desc:"Campus cinza — não compete"}],why:"B1 tem neon — qualquer outra cor embaixo seria erro. Jeans cinza + Campus cinza deixam o jersey falar sozinho.",occasions:["amigos","shopping","aniversario"],colors:["#1a1a1a","#00e070","#9e9e9e"]},
+  {id:6,styleName:"High Contrast",title:"INTER MIAMI",styles:["Statement","Cor Forte"],pieces:[{type:"Blusa",code:"B3",desc:"Jersey Inter Miami preto/rosa"},{type:"Calça",code:"C2",desc:"Jeans preto listras cinza — harmonia"},{type:"Tênis",code:"T8",desc:"ADI2000 branco/cinza/oliva"}],why:"Rosa do jersey é arriscado — ancorá-lo em preto total embaixo é a jogada certa. T8 adiciona terra sem bagunçar.",occasions:["amigos","aniversario","noturna"],colors:["#1a1a1a","#e84b8a","#b0b0b0"]},
+  {id:7,styleName:"Minimal Streetwear",title:"OFF-WHITE STACK",styles:["Neutro","Casual"],pieces:[{type:"Blusa",code:"B9",desc:"Branca minimalista Thug Nine"},{type:"Short",code:"S3",desc:"Bege mesh basquete"},{type:"Tênis",code:"T3",desc:"NB 1000 prata metálico — eleva"}],why:"Branco total com o NB 1000 metálico é uma das combinações mais fortes do streetwear atual. Simplicidade intencional.",occasions:["dia","shopping","amigos"],colors:["#f5f5f5","#c8b090","#c0c0c0"]},
+  {id:8,styleName:"Retro College",title:"VINHO + CREME",styles:["Retrô","Casual"],pieces:[{type:"Blusa",code:"B6",desc:"Off-white \"Worldwide Hoop\" vinho"},{type:"Short",code:"S5",desc:"Bege nylon windbreaker"},{type:"Tênis",code:"T2",desc:"Forum Low creme/vinho/mostarda"}],why:"T2 tem vinho que ecoa direto o gráfico da B6. S5 em bege cria o meio-campo. Paleta retrô totalmente alinhada.",occasions:["amigos","shopping","aniversario"],colors:["#f5ead0","#722040","#c8a050"]},
+  {id:9,styleName:"Everyday Carry",title:"CARGO NEUTRO",styles:["Neutro","Casual"],pieces:[{type:"Blusa",code:"B5",desc:"Cinza chumbo estonado oversized"},{type:"Calça",code:"C4",desc:"Cargo bege/khaki largo"},{type:"Tênis",code:"T7",desc:"ADI2000 azul bebê/bege — quebra suave"}],why:"Clássico do streetwear. Cinza + khaki é infalível. T7 adiciona um acento de cor sem gritar — azul bebê é gentil na paleta.",occasions:["dia","shopping","viagem"],colors:["#707070","#b0a070","#90b8d0"]},
+  {id:10,styleName:"Color Pop",title:"TERRACOTA SET",styles:["Cor Forte","Statement"],pieces:[{type:"Blusa",code:"B7",desc:"Terracota oversized tone-on-tone"},{type:"Short",code:"S6",desc:"Terracota moletom — conjunto"},{type:"Tênis",code:"T5",desc:"Campus cinza — âncora neutra"}],why:"B7+S6 formam quase um conjunto. Campus cinza é obrigatório aqui — qualquer tênis colorido quebraria.",occasions:["dia","amigos","shopping"],colors:["#c0603a","#b85530","#9e9e9e"]},
+  {id:11,styleName:"Retro Runner",title:"AZUL BEBÊ",styles:["Retrô"],pieces:[{type:"Blusa",code:"B11",desc:"Azul/cinza ardósia oversized"},{type:"Calça",code:"C1",desc:"Jeans cinza claro reto"},{type:"Tênis",code:"T7",desc:"ADI2000 azul bebê/bege"}],why:"B11 e T7 dividem família de azul/cinza. Jeans cinza claro C1 cria continuidade. Outfit monocromático frio muito elegante.",occasions:["dia","shopping","amigos"],colors:["#6880a0","#9098b0","#90b8d0"]},
+  {id:12,styleName:"Clean Neutral",title:"CHOCOLATE + CREME",styles:["Neutro","Casual"],pieces:[{type:"Blusa",code:"B14",desc:"Marrom chocolate \"LA\" branco"},{type:"Short",code:"S5",desc:"Bege nylon"},{type:"Tênis",code:"T8",desc:"ADI2000 branco/cinza/oliva"}],why:"Paleta marrom/bege/creme é uma das mais fortes do streetwear atual. T8 tem oliva que conecta com o marrom. Zero erro.",occasions:["dia","amigos","shopping"],colors:["#5a3520","#c8b090","#e0d8c0"]},
+  {id:13,styleName:"Vibrante",title:"AZUL ROYAL",styles:["Cor Forte"],pieces:[{type:"Blusa",code:"B8",desc:"Azul celeste LA Chargers oversized"},{type:"Short",code:"S10",desc:"Azul royal mesh basquete"},{type:"Tênis",code:"T1",desc:"Ultra Boost all white — limpa tudo"}],why:"B8 é celeste, S10 é royal — famílias de azul diferentes mas compatíveis. T1 branco é único que suporta esse volume de cor.",occasions:["dia","amigos","aniversario"],colors:["#4090d0","#2050b0","#ffffff"]},
+  {id:14,styleName:"Streetwear Pesado",title:"OLIVA + VINHO",styles:["Neutro","Retrô"],pieces:[{type:"Blusa",code:"B21",desc:"Verde oliva piqué vinho sofisticado"},{type:"Calça",code:"C5",desc:"Cargo verde oliva Redley estruturado"},{type:"Tênis",code:"T2",desc:"Forum Low creme/vinho — o vinho conecta"}],why:"B21 tem gola vinho. T2 tem detalhe vinho. Essa conexão de cor é o que eleva um outfit de bom para excelente.",occasions:["amigos","aniversario","noturna"],colors:["#6a7a40","#5a7a40","#722040"]},
+  {id:15,styleName:"Minimal Heavy",title:"GÓTICO BEGE",styles:["Neutro","Casual"],pieces:[{type:"Blusa",code:"B20",desc:"Bege gótico tone-on-tone único"},{type:"Calça",code:"C7",desc:"Thug Nine cáqui/musgo streetwear"},{type:"Tênis",code:"T6",desc:"SFTM bege/cáqui técnico"}],why:"B20 é a peça mais singular do armário. C7 e T6 em terra/cáqui deixam ela brilhar sem competir.",occasions:["amigos","aniversario","shopping"],colors:["#c8b090","#7a8050","#b0a070"]},
+  {id:16,styleName:"Retro Football",title:"RAGLAN VERDE",styles:["Retrô"],pieces:[{type:"Blusa",code:"B18",desc:"Verde bandeira raglã listras brancas"},{type:"Short",code:"S8",desc:"Verde bandeira esportivo listras brancas"},{type:"Tênis",code:"T1",desc:"Ultra Boost branco — não compete"}],why:"B18 e S8 dividem a mesma cor e o mesmo detalhe branco. Funciona como conjunto mesmo não sendo par oficial.",occasions:["dia","amigos","shopping"],colors:["#208040","#208040","#ffffff"]},
+  {id:17,styleName:"Color Block",title:"MANGAS CHOCOLATE",styles:["Neutro","Casual"],pieces:[{type:"Blusa",code:"B22",desc:"Branca mangas marrom color-block"},{type:"Calça",code:"C3",desc:"Cargo marrom chocolate largo"},{type:"Tênis",code:"T8",desc:"ADI2000 branco/cinza/oliva"}],why:"Mangas marrom da B22 conectam direto com o cargo marrom C3. Color bridging — repetir um tom em peças diferentes cria coesão.",occasions:["dia","amigos","shopping"],colors:["#f5f5f5","#6b4226","#b0b0b0"]},
+  {id:18,styleName:"Chunky Vibes",title:"NB METÁLICO",styles:["Statement"],pieces:[{type:"Blusa",code:"B5",desc:"Cinza chumbo estonado oversized"},{type:"Calça",code:"C2",desc:"Jeans preto listras cinza adidas"},{type:"Tênis",code:"T3",desc:"NB 1000 prata metálico — peça focal"}],why:"T3 é o tênis mais forte do armário. Outfit todo em cinza/preto deixa o metálico ser a estrela.",occasions:["amigos","aniversario","noturna"],colors:["#707070","#1a1a1a","#c0c0c0"]},
+  {id:19,styleName:"Fashion Risk",title:"FASHION STATEMENT",styles:["Statement","Cor Forte"],pieces:[{type:"Blusa",code:"B17",desc:"Marrom escuro detalhe geométrico rosa"},{type:"Short",code:"S9",desc:"Marrom/rosa painéis laterais fashion"},{type:"Tênis",code:"T4",desc:"NB 1000 branco/azul/amarelo limão"}],why:"B17 e S9 dividem marrom + rosa. T4 com amarelo limão é o risco calculado — adiciona energia sem bagunçar.",occasions:["aniversario","noturna","amigos"],colors:["#5a3520","#d080a0","#d8e040"]},
+  {id:20,styleName:"Clean & Strong",title:"RINGER VERDE",styles:["Neutro","Retrô"],pieces:[{type:"Blusa",code:"B19",desc:"Branca ringer verde escuro logo grande"},{type:"Calça",code:"C5",desc:"Cargo verde oliva estruturado"},{type:"Tênis",code:"T8",desc:"ADI2000 branco/cinza/oliva"}],why:"Gola verde da B19 ecoa no cargo verde da C5. T8 tem branco e oliva que conectam com ambos. Três peças, uma família de cor.",occasions:["dia","amigos","shopping"],colors:["#f5f5f5","#305030","#6a7a40"]},
+  {id:21,styleName:"Vibrante Controlado",title:"VERDE LIMÃO",styles:["Cor Forte","Statement"],pieces:[{type:"Blusa",code:"B9",desc:"Branca minimalista Thug Nine"},{type:"Short",code:"S11",desc:"Verde limão nylon windbreaker vibrante"},{type:"Tênis",code:"T4",desc:"NB 1000 branco/azul/amarelo limão"}],why:"S11 é a peça mais vibrante do armário — blusa branca minimalista é a única escolha certa. T4 tem amarelo limão que conecta com o verde.",occasions:["amigos","aniversario","shopping"],colors:["#f5f5f5","#90d020","#d8e040"]},
+  {id:22,styleName:"Underground Collab",title:"BRAIN DEAD CÁQUI",styles:["Statement","Neutro"],pieces:[{type:"Blusa",code:"B20",desc:"Bege gótico tone-on-tone — energia underground"},{type:"Short",code:"S12",desc:"Cáqui/musgo Brain Dead x Adidas gráfico amarelo"},{type:"Tênis",code:"T6",desc:"Adidas SFTM bege/cáqui técnico outdoor"}],why:"S12 é collab underground — B20 com tipografia gótica divide a mesma energia alternativa. T6 fecha a paleta terra.",occasions:["amigos","shopping","aniversario"],colors:["#c8b090","#7a8050","#d0c040"]},
+  {id:23,styleName:"Technical Outdoor",title:"TRAIL URBANO",styles:["Neutro","Casual"],pieces:[{type:"Blusa",code:"B16",desc:"Bege areia oversized minimalista"},{type:"Calça",code:"C7",desc:"Thug Nine cáqui/musgo painéis nylon"},{type:"Tênis",code:"T6",desc:"SFTM bege/cáqui solado trail"}],why:"C7 tem painéis técnicos que combinam com o DNA outdoor do T6. B16 bege fecha a paleta terra. Três texturas diferentes.",occasions:["dia","viagem","amigos"],colors:["#c8b090","#7a8050","#b0a070"]},
+  {id:24,styleName:"All Black",title:"PRETO TOTAL",styles:["Neutro","Statement"],pieces:[{type:"Blusa",code:"B5",desc:"Cinza chumbo estonado oversized"},{type:"Calça",code:"C2",desc:"Jeans preto listras cinza laterais"},{type:"Tênis",code:"T5",desc:"Campus cinza camurça — textura quebra"}],why:"Preto/chumbo total com três texturas — moletom estonado, denim e camurça. O Campus cinza evita que fique pesado demais.",occasions:["noturna","aniversario","amigos"],colors:["#484848","#1a1a1a","#909090"]},
+  {id:25,styleName:"Color Thread",title:"FIO VINHO",styles:["Retrô","Neutro"],pieces:[{type:"Blusa",code:"B21",desc:"Verde oliva piqué, gola ringer vinho"},{type:"Short",code:"S7",desc:"Terracota moletom listras vinho laterais"},{type:"Tênis",code:"T2",desc:"Forum Low creme/vinho — fecha o triângulo"}],why:"Vinho aparece em três peças — gola da B21, listras do S7 e detalhe do T2. Construção de outfit por fio de cor.",occasions:["amigos","aniversario","shopping"],colors:["#6a7a40","#c0603a","#722040"]},
+  {id:26,styleName:"Football Culture",title:"JAPÃO COM CALÇA",styles:["Statement","Retrô"],pieces:[{type:"Blusa",code:"B4",desc:"Jersey Japan branco/preto diagonal"},{type:"Calça",code:"C1",desc:"Jeans cinza claro reto — não compete"},{type:"Tênis",code:"T3",desc:"NB 1000 prata — futurismo vs futebol"}],why:"Jersey com calça eleva a ocasião. T3 metálico cria contraste com o jersey retrô — futurismo chocando com anos 90.",occasions:["aniversario","noturna","amigos"],colors:["#f0f0f0","#1a1a1a","#c0c0c0"]},
+  {id:27,styleName:"Controlled Heat",title:"UCRÂNIA ANCORADA",styles:["Cor Forte","Statement"],pieces:[{type:"Blusa",code:"B2",desc:"Jersey Ucrânia amarelo/azul royal vibrante"},{type:"Calça",code:"C2",desc:"Jeans preto listras cinza — âncora total"},{type:"Tênis",code:"T1",desc:"Ultra Boost branco — único que suporta"}],why:"B2 é a peça mais vibrante do armário. Regra absoluta: quanto mais gritante a blusa, mais neutro tudo embaixo.",occasions:["amigos","aniversario","noturna"],colors:["#e0c020","#2050b0","#ffffff"]},
+  {id:28,styleName:"Texture Stack",title:"CINZA 3 TEXTURAS",styles:["Neutro","Casual"],pieces:[{type:"Blusa",code:"B10",desc:"Cinza mescla waffle texturizado"},{type:"Calça",code:"C1",desc:"Jeans cinza claro lavagem clara"},{type:"Tênis",code:"T3",desc:"NB 1000 prata metálico — terceira textura"}],why:"Monocromático cinza em três texturas — waffle, denim e couro/mesh metálico. Parece simples mas tem muita construção.",occasions:["dia","amigos","shopping"],colors:["#8a8a8a","#b0b8c0","#c0c0c0"]},
+  {id:29,styleName:"Campus Retrô",title:"VERDE COLLEGE",styles:["Retrô","Cor Forte"],pieces:[{type:"Blusa",code:"B19",desc:"Branca ringer verde escuro logo grande"},{type:"Short",code:"S8",desc:"Verde bandeira esportivo listras brancas"},{type:"Tênis",code:"T2",desc:"Forum Low creme — âncora quente"}],why:"Verde de B19 e S8 são da mesma família. T2 em creme/mostarda é o contraponto quente. Mostarda + verde é das combinações mais fortes do retrô.",occasions:["amigos","shopping","aniversario"],colors:["#f5f5f5","#208040","#f5ead0"]},
+  {id:30,styleName:"Sand Storm",title:"BEGE TOTAL",styles:["Neutro","Casual"],pieces:[{type:"Blusa",code:"B20",desc:"Bege gótico tone-on-tone"},{type:"Calça",code:"C4",desc:"Cargo bege/khaki largo listras off-white"},{type:"Tênis",code:"T6",desc:"SFTM bege/cáqui/cinza — mesmo universo"}],why:"Tonal dressing ao extremo. B20 gótico + C4 cargo + T6 técnico criam outfit monocromático com personalidade. Parece editorial.",occasions:["amigos","shopping","viagem"],colors:["#c8b090","#b0a070","#a09060"]},
+  {id:31,styleName:"Miami Nights",title:"ROSA + MARROM",styles:["Statement","Cor Forte"],pieces:[{type:"Blusa",code:"B14",desc:"Marrom chocolate \"LA\" branco no peito"},{type:"Short",code:"S9",desc:"Marrom/rosa painéis laterais fashion"},{type:"Tênis",code:"T4",desc:"NB 1000 branco/azul/amarelo limão"}],why:"B14 e S9 dividem o marrom — conexão direta. Rosa do S9 é ousado mas controlado. T4 com limão acende o outfit.",occasions:["aniversario","noturna","amigos"],colors:["#5a3520","#d080a0","#d8e040"]},
+  {id:32,styleName:"Military Soft",title:"OLIVA STACK",styles:["Neutro","Casual"],pieces:[{type:"Blusa",code:"B21",desc:"Verde oliva piqué listras brancas"},{type:"Calça",code:"C5",desc:"Cargo verde oliva Redley estruturado"},{type:"Tênis",code:"T1",desc:"Ultra Boost branco — limpa e eleva"}],why:"B21 e C5 são a mesma cor mas texturas diferentes — piqué vs canvas. T1 branco cria o contraste limpo que o outfit precisa.",occasions:["dia","amigos","viagem"],colors:["#6a7a40","#5a7a40","#ffffff"]},
+  {id:33,styleName:"Blue Universe",title:"AZUL MULTI-TOM",styles:["Cor Forte","Retrô"],pieces:[{type:"Blusa",code:"B8",desc:"Azul celeste LA Chargers oversized"},{type:"Calça",code:"C1",desc:"Jeans cinza claro — azul frio neutro"},{type:"Tênis",code:"T7",desc:"ADI2000 azul bebê/bege/cinza"}],why:"Três tons de azul — celeste, cinza frio e azul bebê. Bege do T7 é o contraponto quente que amarra tudo.",occasions:["dia","amigos","shopping"],colors:["#4090d0","#9098b0","#90b8d0"]},
+  {id:34,styleName:"Color Bridge",title:"MANGA CONECTA",styles:["Neutro","Statement"],pieces:[{type:"Blusa",code:"B22",desc:"Branca mangas marrom escuro listras brancas"},{type:"Short",code:"S5",desc:"Bege nylon windbreaker"},{type:"Tênis",code:"T6",desc:"SFTM bege/cáqui — conecta com o short"}],why:"Versão com short do outfit 17. Mangas marrom da B22 conectam com o bege do S5 e T6. Bridging de cor entre peças não óbvias.",occasions:["dia","amigos","shopping"],colors:["#f5f5f5","#6b4226","#c8b090"]},
+  {id:35,styleName:"Football Elevated",title:"JERSEY + CARGO",styles:["Retrô","Statement"],pieces:[{type:"Blusa",code:"B12",desc:"Jersey branco faixa diagonal preta larga"},{type:"Calça",code:"C3",desc:"Cargo marrom chocolate largo"},{type:"Tênis",code:"T8",desc:"ADI2000 branco/cinza/oliva — conecta os dois mundos"}],why:"Jersey branco/preto com cargo marrom — T8 tem branco e oliva que conecta os dois visualmente. Futebol encontrando streetwear pesado.",occasions:["amigos","aniversario","noturna"],colors:["#f5f5f5","#1a1a1a","#6b4226"]},
+  {id:36,styleName:"Risk Taker",title:"LIMÃO + PRATA",styles:["Cor Forte","Statement"],pieces:[{type:"Blusa",code:"B9",desc:"Branca minimalista Thug Nine"},{type:"Short",code:"S11",desc:"Verde limão nylon windbreaker"},{type:"Tênis",code:"T3",desc:"NB 1000 prata metálico — limão vs prata é forte"}],why:"Prata metálico contra verde limão cria tensão futurista e editorial. B9 branca continua sendo obrigatória. Alto impacto visual.",occasions:["aniversario","noturna","amigos"],colors:["#f5f5f5","#90d020","#c0c0c0"]},
+  {id:37,styleName:"Retro Football",title:"B12 PRETO LIMPO",styles:["Retrô","Statement"],pieces:[{type:"Blusa",code:"B12",desc:"Jersey branco faixa diagonal preta larga"},{type:"Short",code:"S2",desc:"Preto mesh basquete — ancora a faixa"},{type:"Tênis",code:"T5",desc:"Campus cinza camurça — textura equilibra"}],why:"Faixa preta da B12 conecta com o preto do S2. Campus cinza quebra o preto/branco sem adicionar cor. Retrô futebol com base basquete.",occasions:["dia","amigos","shopping"],colors:["#f5f5f5","#1a1a1a","#909090"]},
+  {id:38,styleName:"Football Elevated",title:"B12 COM CALÇA",styles:["Retrô","Statement"],pieces:[{type:"Blusa",code:"B12",desc:"Jersey branco faixa diagonal preta larga"},{type:"Calça",code:"C1",desc:"Jeans cinza claro reto — não compete"},{type:"Tênis",code:"T4",desc:"NB 1000 branco/azul/amarelo limão — surpresa"}],why:"Jersey com calça eleva a ocasião. T4 com amarelo limão é o risco calculado — contrasta sem quebrar, só acende.",occasions:["aniversario","noturna","amigos"],colors:["#f5f5f5","#1a1a1a","#d8e040"]},
+  {id:39,styleName:"Minimal Clean",title:"B12 CINZA TOTAL",styles:["Neutro","Casual"],pieces:[{type:"Blusa",code:"B12",desc:"Jersey branco faixa diagonal preta larga"},{type:"Short",code:"S1",desc:"Cinza mescla waffle — meio-campo neutro"},{type:"Tênis",code:"T1",desc:"Ultra Boost all white — limpa e eleva"}],why:"A mais limpa das três com B12. Degradê suave de cima pra baixo — preto, cinza, branco. Zero esforço, alto resultado.",occasions:["dia","amigos","shopping"],colors:["#f5f5f5","#8a8a8a","#ffffff"]},
+];
+
+// All unique pieces across all outfits
+const ALL_PIECES = {
+  Blusas: [
+    {code:"B1",desc:"Jersey Peru preto neon multicolor"},
+    {code:"B2",desc:"Jersey Ucrânia amarelo/azul royal"},
+    {code:"B3",desc:"Jersey Inter Miami preto/rosa"},
+    {code:"B4",desc:"Jersey Japan branco/preto diagonal"},
+    {code:"B5",desc:"Cinza chumbo estonado oversized"},
+    {code:"B6",desc:"Off-white Worldwide Hoop vinho"},
+    {code:"B7",desc:"Terracota oversized tone-on-tone"},
+    {code:"B8",desc:"Azul celeste LA Chargers oversized"},
+    {code:"B9",desc:"Branca minimalista Thug Nine"},
+    {code:"B10",desc:"Cinza mescla waffle oversized"},
+    {code:"B11",desc:"Azul/cinza ardósia oversized"},
+    {code:"B12",desc:"Jersey branco faixa diagonal preta"},
+    {code:"B13",desc:"Verde sage waffle oversized"},
+    {code:"B14",desc:"Marrom chocolate LA branco"},
+    {code:"B16",desc:"Bege areia oversized minimalista"},
+    {code:"B17",desc:"Marrom escuro detalhe geométrico rosa"},
+    {code:"B18",desc:"Verde bandeira raglã listras brancas"},
+    {code:"B19",desc:"Branca ringer verde escuro logo"},
+    {code:"B20",desc:"Bege gótico tone-on-tone"},
+    {code:"B21",desc:"Verde oliva piqué gola vinho"},
+    {code:"B22",desc:"Branca mangas marrom color-block"},
+  ],
+  Shorts: [
+    {code:"S1",desc:"Cinza mescla waffle — conjunto B10"},
+    {code:"S2",desc:"Preto mesh basquete"},
+    {code:"S3",desc:"Bege mesh basquete"},
+    {code:"S4",desc:"Verde sage waffle — conjunto B13"},
+    {code:"S5",desc:"Bege nylon windbreaker"},
+    {code:"S6",desc:"Terracota moletom"},
+    {code:"S7",desc:"Terracota moletom listras vinho"},
+    {code:"S8",desc:"Verde bandeira esportivo listras brancas"},
+    {code:"S9",desc:"Marrom/rosa painéis laterais fashion"},
+    {code:"S10",desc:"Azul royal mesh basquete"},
+    {code:"S11",desc:"Verde limão nylon windbreaker"},
+    {code:"S12",desc:"Cáqui/musgo Brain Dead x Adidas"},
+  ],
+  Calças: [
+    {code:"C1",desc:"Jeans cinza claro reto"},
+    {code:"C2",desc:"Jeans preto listras cinza Adidas"},
+    {code:"C3",desc:"Cargo marrom chocolate largo"},
+    {code:"C4",desc:"Cargo bege/khaki largo"},
+    {code:"C5",desc:"Cargo verde oliva Redley"},
+    {code:"C7",desc:"Thug Nine cáqui/musgo nylon"},
+  ],
+  Tênis: [
+    {code:"T1",desc:"Ultra Boost all white"},
+    {code:"T2",desc:"Forum Low creme/vinho/mostarda"},
+    {code:"T3",desc:"NB 1000 prata metálico"},
+    {code:"T4",desc:"NB 1000 branco/azul/amarelo limão"},
+    {code:"T5",desc:"Adidas Campus cinza"},
+    {code:"T6",desc:"Adidas SFTM bege/cáqui"},
+    {code:"T7",desc:"ADI2000 azul bebê/bege"},
+    {code:"T8",desc:"ADI2000 branco/cinza/oliva"},
+  ]
+};
+
+const OCCASION_LABELS = {dia:"☀️ Dia a Dia",shopping:"🛍 Shopping",aniversario:"🎂 Aniversário",noturna:"🌙 Noturna",amigos:"🤝 Amigos",viagem:"✈️ Viagem"};
+const TAG_CLASS = {"Neutro":"tag-neutro","Statement":"tag-statement","Retrô":"tag-retro","Casual":"tag-casual","Cor Forte":"tag-cor-forte","Conjunto":"tag-conjunto"};
+
+// ═══════════════════════════════════════════
+// INDEXEDDB
+// ═══════════════════════════════════════════
+let db;
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('MarcosLookbook', 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('photos')) {
+        d.createObjectStore('photos', { keyPath: 'code' });
+      }
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(); };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function savePhoto(code, dataUrl) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('photos', 'readwrite');
+    tx.objectStore('photos').put({ code, dataUrl });
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function getPhoto(code) {
+  return new Promise((resolve) => {
+    const tx = db.transaction('photos', 'readonly');
+    const req = tx.objectStore('photos').get(code);
+    req.onsuccess = () => resolve(req.result ? req.result.dataUrl : null);
+    req.onerror = () => resolve(null);
+  });
+}
+
+function deletePhoto(code) {
+  return new Promise((resolve) => {
+    const tx = db.transaction('photos', 'readwrite');
+    tx.objectStore('photos').delete(code);
+    tx.oncomplete = resolve;
+  });
+}
+
+function getAllPhotoCodes() {
+  return new Promise((resolve) => {
+    const tx = db.transaction('photos', 'readonly');
+    const req = tx.objectStore('photos').getAllKeys();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => resolve([]);
+  });
+}
+
+// ═══════════════════════════════════════════
+// PHOTO CACHE (memory)
+// ═══════════════════════════════════════════
+const photoCache = {};
+
+async function loadAllPhotos() {
+  const codes = await getAllPhotoCodes();
+  await Promise.all(codes.map(async code => {
+    photoCache[code] = await getPhoto(code);
+  }));
+}
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let activeStyle = 'all';
+let activeOccasion = 'all';
+let expandedId = null;
+let currentView = 'lookbook';
+let pendingPhotoCode = null;
+let pendingPhotoCallback = null;
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════
+// VIEW SWITCH
+// ═══════════════════════════════════════════
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
+  document.getElementById('lookbook-header').style.display = v === 'lookbook' ? '' : 'none';
+  document.getElementById('view-lookbook').classList.toggle('active', v === 'lookbook');
+  document.getElementById('view-closet').classList.toggle('active', v === 'closet');
+  document.getElementById('view-ia').classList.toggle('active', v === 'ia');
+  if (v === 'closet') renderCloset();
+  if (v === 'ia') initIAView();
+}
+
+// ═══════════════════════════════════════════
+// FILTER BUTTONS
+// ═══════════════════════════════════════════
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const filter = btn.dataset.filter;
+    const value = btn.dataset.value;
+    document.querySelectorAll(`[data-filter="${filter}"]`).forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (filter === 'style') activeStyle = value;
+    else activeOccasion = value;
+    expandedId = null;
+    renderGrid();
+  });
+});
+
+// ═══════════════════════════════════════════
+// FILE INPUT
+// ═══════════════════════════════════════════
+const fileInput = document.getElementById('file-input');
+fileInput.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file || !pendingPhotoCode) return;
+
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const dataUrl = ev.target.result;
+    await savePhoto(pendingPhotoCode, dataUrl);
+    photoCache[pendingPhotoCode] = dataUrl;
+    showToast(`✦ Foto de ${pendingPhotoCode} salva`);
+    updatePhotoCount();
+    if (pendingPhotoCallback) pendingPhotoCallback();
+    // Re-render current view
+    if (currentView === 'lookbook') renderGrid();
+    else renderCloset();
+    pendingPhotoCode = null;
+    pendingPhotoCallback = null;
+  };
+  reader.readAsDataURL(file);
+  fileInput.value = '';
+});
+
+function requestPhoto(code, callback) {
+  pendingPhotoCode = code;
+  pendingPhotoCallback = callback || null;
+  fileInput.click();
+}
+
+// ═══════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════
+async function updatePhotoCount() {
+  const codes = await getAllPhotoCodes();
+  document.getElementById('stat-photos').textContent = codes.length;
+  const total = Object.values(ALL_PIECES).flat().length;
+  document.getElementById('stat-total').textContent = total;
+}
+
+// ═══════════════════════════════════════════
+// RENDER LOOKBOOK GRID
+// ═══════════════════════════════════════════
+function getFiltered() {
+  return OUTFITS.filter(o => {
+    const styleOk = activeStyle === 'all' || o.styles.includes(activeStyle);
+    const occasionOk = activeOccasion === 'all' || o.occasions.includes(activeOccasion);
+    return styleOk && occasionOk;
+  });
+}
+
+function renderGrid() {
+  const grid = document.getElementById('outfit-grid');
+  const filtered = getFiltered();
+  document.getElementById('count').textContent = filtered.length;
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><span class="empty-icon">✦</span><p>NENHUM OUTFIT ENCONTRADO</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((o, i) => {
+    const isExp = expandedId === o.id;
+    const delay = Math.min(i * 35, 350);
+
+    const tags = o.styles.map(s => `<span class="tag ${TAG_CLASS[s]||''}">${s}</span>`).join('');
+    const dots = o.colors.map(c => `<div class="color-dot" style="background:${c}"></div>`).join('');
+
+    // Photo strip (compact)
+    const strip = o.pieces.map(p => {
+      const photo = photoCache[p.code];
+      return `<div class="photo-thumb">
+        ${photo
+          ? `<img src="${photo}" alt="${p.code}">`
+          : `<div class="photo-thumb-empty"><span class="pt-code">${p.code}</span><span class="pt-dot"></span></div>`
+        }
+      </div>`;
+    }).join('');
+
+    // Gallery (expanded)
+    const gallery = o.pieces.map(p => {
+      const photo = photoCache[p.code];
+      return `<div class="gallery-item">
+        <div class="gallery-photo ${photo ? 'has-photo' : ''}" onclick="handleGalleryPhotoClick('${p.code}', ${o.id})">
+          ${photo
+            ? `<img src="${photo}" alt="${p.code}">`
+            : `<div class="gallery-empty">
+                <span class="gallery-empty-icon">📷</span>
+                <span class="gallery-empty-code">${p.code}</span>
+                <span class="gallery-empty-label">Adicionar foto</span>
+              </div>`
+          }
+        </div>
+        <div class="gallery-item-label">
+          <div class="gallery-item-type">${p.type}</div>
+          <div class="gallery-item-code">${p.code}</div>
+          <div class="gallery-item-desc">${p.desc}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    const pieceRows = o.pieces.map(p => `
+      <div class="piece-row">
+        <span class="piece-type">${p.type}</span>
+        <span class="piece-code">${p.code}</span>
+        <span class="piece-desc">${p.desc}</span>
+      </div>`).join('');
+
+    const occTags = o.occasions.map(oc => `<span class="occasion-tag">${OCCASION_LABELS[oc]}</span>`).join('');
+
+    return `<div class="outfit-card ${isExp ? 'expanded' : ''}" data-id="${o.id}" style="animation-delay:${delay}ms" onclick="handleCardClick(event, ${o.id})">
+      <div class="card-compact">
+        <div class="card-number">${String(o.id).padStart(2,'0')}</div>
+        <div class="card-style-name">${o.styleName}</div>
+        <div class="card-title">${o.title}</div>
+        <div class="photo-strip">${strip}</div>
+        <div class="color-palette">${dots}</div>
+        <div class="card-tags">${tags}</div>
+      </div>
+      <div class="card-expanded">
+        <div class="photo-gallery">${gallery}</div>
+        <div class="section-divider"></div>
+        <div class="pieces-list">${pieceRows}</div>
+        <div class="why-block">
+          <div class="why-label">✦ Por que funciona</div>
+          <div class="why-text">${o.why}</div>
+        </div>
+        <div class="occasion-section">
+          <div class="occasion-label">Ocasiões</div>
+          <div class="occasion-tags">${occTags}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function handleCardClick(e, id) {
+  // Don't toggle if clicking on gallery photo
+  if (e.target.closest('.gallery-photo') || e.target.closest('.gallery-empty')) return;
+  expandedId = expandedId === id ? null : id;
+  renderGrid();
+  if (expandedId) {
+    setTimeout(() => {
+      const el = document.querySelector(`[data-id="${id}"]`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+  }
+}
+
+function handleGalleryPhotoClick(code, outfitId) {
+  requestPhoto(code, () => {
+    expandedId = outfitId;
+  });
+}
+
+// ═══════════════════════════════════════════
+// RENDER CLOSET
+// ═══════════════════════════════════════════
+function renderCloset() {
+  const content = document.getElementById('closet-content');
+  let html = '';
+
+  for (const [section, pieces] of Object.entries(ALL_PIECES)) {
+    html += `<div class="closet-section">
+      <div class="closet-section-title">${section}</div>
+      <div class="pieces-grid">`;
+
+    for (const piece of pieces) {
+      const photo = photoCache[piece.code];
+      html += `<div class="piece-card ${photo ? 'has-photo' : ''}" onclick="handlePieceCardClick('${piece.code}')">
+        ${photo ? `<button class="piece-delete" onclick="handleDeletePhoto(event, '${piece.code}')">✕</button>` : ''}
+        <div class="piece-photo">
+          ${photo
+            ? `<img src="${photo}" alt="${piece.code}">`
+            : `<div class="piece-photo-empty"><span class="add-icon">📷</span></div>`
+          }
+        </div>
+        <div class="piece-info">
+          <div class="piece-info-code">${piece.code}</div>
+          <div class="piece-info-desc">${piece.desc}</div>
+        </div>
+      </div>`;
+    }
+
+    html += `</div></div>`;
+  }
+
+  content.innerHTML = html;
+  updatePhotoCount();
+}
+
+function handlePieceCardClick(code) {
+  requestPhoto(code, null);
+}
+
+async function handleDeletePhoto(e, code) {
+  e.stopPropagation();
+  await deletePhoto(code);
+  delete photoCache[code];
+  showToast(`Foto de ${code} removida`);
+  updatePhotoCount();
+  if (currentView === 'closet') renderCloset();
+  else renderGrid();
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+async function init() {
+  await initDB();
+  await loadAllPhotos();
+  await updatePhotoCount();
+  renderGrid();
+  injectManifest();
+  setupInstallPrompt();
+}
+
+// ═══════════════════════════════════════════
+// PWA MANIFEST (inline, works from local file)
+// ═══════════════════════════════════════════
+function injectManifest() {
+  const manifest = {
+    name: "MARCOS — LOOKBOOK",
+    short_name: "MARCOS",
+    description: "Lookbook pessoal de outfits streetwear",
+    start_url: "./",
+    display: "standalone",
+    background_color: "#0a0a0a",
+    theme_color: "#0a0a0a",
+    orientation: "portrait",
+    icons: [
+      { src: makeIcon(192), sizes: "192x192", type: "image/png" },
+      { src: makeIcon(512), sizes: "512x512", type: "image/png" }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  document.getElementById('pwa-manifest').href = url;
+}
+
+function makeIcon(size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0a0a0a';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#c9a84c';
+  const fs = size * 0.38;
+  ctx.font = `bold ${fs}px serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('M', size / 2, size / 2);
+  // gold border
+  ctx.strokeStyle = '#c9a84c';
+  ctx.lineWidth = size * 0.03;
+  ctx.strokeRect(size*0.06, size*0.06, size*0.88, size*0.88);
+  return canvas.toDataURL('image/png');
+}
+
+// ═══════════════════════════════════════════
+// INSTALL PROMPT BANNER
+// ═══════════════════════════════════════════
+let deferredPrompt = null;
+
+function setupInstallPrompt() {
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBanner();
+  });
+  window.addEventListener('appinstalled', () => {
+    hideInstallBanner();
+    showToast('✦ App instalado com sucesso!');
+  });
+}
+
+function showInstallBanner() {
+  if (document.getElementById('install-banner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.style.cssText = `
+    position:fixed;top:0;left:0;right:0;z-index:9990;
+    background:linear-gradient(135deg,#1a1500,#111);
+    border-bottom:1px solid rgba(201,168,76,.5);
+    padding:12px 16px;display:flex;align-items:center;
+    gap:12px;animation:slideDown .3s ease;
+  `;
+  banner.innerHTML = `
+    <style>@keyframes slideDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}</style>
+    <div style="flex:1">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;color:#c9a84c">INSTALAR APP</div>
+      <div style="font-size:9px;color:rgba(240,236,228,.6);letter-spacing:1px;margin-top:2px">Adicionar à tela inicial</div>
+    </div>
+    <button onclick="doInstall()" style="
+      background:#c9a84c;color:#0a0a0a;border:none;
+      font-family:'DM Mono',monospace;font-size:10px;
+      letter-spacing:1.5px;padding:8px 14px;border-radius:2px;cursor:pointer;
+    ">INSTALAR</button>
+    <button onclick="hideInstallBanner()" style="
+      background:transparent;border:1px solid rgba(201,168,76,.3);
+      color:rgba(240,236,228,.5);font-size:10px;padding:8px 10px;
+      border-radius:2px;cursor:pointer;
+    ">✕</button>
+  `;
+  document.body.prepend(banner);
+}
+
+function hideInstallBanner() {
+  const b = document.getElementById('install-banner');
+  if (b) b.remove();
+}
+
+async function doInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') hideInstallBanner();
+  deferredPrompt = null;
+}
+
+
+// ═══════════════════════════════════════════
+// IA VIEW — STATE
+// ═══════════════════════════════════════════
+let weatherData = null;
+let selectedOccasion = null;
+let iaInitialized = false;
+
+const OCCASION_NAMES = {
+  dia:'Dia a Dia', shopping:'Shopping', aniversario:'Aniversário',
+  noturna:'Saída Noturna', amigos:'Rolê com Amigos', viagem:'Viagem'
+};
+
+function initIAView() {
+  if (!iaInitialized) {
+    setupOccasionButtons();
+    fetchWeather();
+    iaInitialized = true;
+  }
+}
+
+function setupOccasionButtons() {
+  document.querySelectorAll('.occ-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.occ-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedOccasion = btn.dataset.occ;
+      updateGenerateBtn();
+    });
+  });
+}
+
+function updateGenerateBtn() {
+  const btn = document.getElementById('generate-btn');
+  if (btn) btn.disabled = !(weatherData && selectedOccasion);
+}
+
+const WEATHER_ICONS = {0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',48:'🌫',51:'🌦',53:'🌦',55:'🌧',61:'🌧',63:'🌧',65:'🌧',71:'🌨',73:'🌨',75:'❄️',80:'🌦',81:'🌧',82:'⛈',95:'⛈',96:'⛈',99:'⛈'};
+const WEATHER_DESC = {0:'Céu limpo',1:'Principalmente claro',2:'Parcialmente nublado',3:'Nublado',45:'Névoa',48:'Névoa',51:'Garoa leve',53:'Garoa moderada',55:'Garoa intensa',61:'Chuva leve',63:'Chuva moderada',65:'Chuva forte',71:'Neve leve',73:'Neve moderada',75:'Neve intensa',80:'Pancadas leves',81:'Pancadas moderadas',82:'Pancadas fortes',95:'Trovoada',96:'Trovoada c/ granizo',99:'Trovoada intensa'};
+
+async function fetchWeather() {
+  const container = document.getElementById('weather-container');
+  if (!container) return;
+  try {
+    const coords = await new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error('GPS não disponível'));
+      navigator.geolocation.getCurrentPosition(
+        p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude }),
+        () => reject(new Error('Permissão negada')),
+        { timeout: 8000 }
+      );
+    });
+    const [geoRes, wRes] = await Promise.all([
+      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${coords.lat}&lon=${coords.lon}&format=json`),
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,apparent_temperature,weathercode&timezone=auto`)
+    ]);
+    const [geoData, wData] = await Promise.all([geoRes.json(), wRes.json()]);
+    const city = geoData.address?.city || geoData.address?.town || geoData.address?.village || 'Sua cidade';
+    const state = geoData.address?.state_code || '';
+    const cur = wData.current;
+    const temp = Math.round(cur.temperature_2m);
+    const feels = Math.round(cur.apparent_temperature);
+    const code = cur.weathercode;
+    weatherData = { city, state, temp, feels, code };
+    container.innerHTML = `<div class="weather-widget">
+      <div class="weather-icon">${WEATHER_ICONS[code]||'🌡'}</div>
+      <div class="weather-info">
+        <div class="weather-city">${city}${state ? ', '+state : ''}</div>
+        <div class="weather-temp">${temp}°C</div>
+        <div class="weather-desc">${WEATHER_DESC[code]||'Condição atual'} · Sensação ${feels}°C</div>
+      </div></div>`;
+    updateGenerateBtn();
+  } catch(err) {
+    container.innerHTML = `<div class="weather-widget" style="flex-direction:column;align-items:flex-start;gap:10px;">
+      <div style="font-size:9px;color:var(--gold-dim);letter-spacing:2px;">SEM ACESSO À LOCALIZAÇÃO — INFORME MANUALMENTE</div>
+      <div style="display:flex;gap:8px;width:100%;align-items:center;">
+        <input id="temp-input" type="number" placeholder="Temp °C" style="flex:1;background:var(--black3);border:1px solid var(--gold-border);color:var(--white);padding:8px 10px;border-radius:2px;font-family:'DM Mono',monospace;font-size:12px;">
+        <select id="cond-input" style="flex:2;background:var(--black3);border:1px solid var(--gold-border);color:var(--white);padding:8px 10px;border-radius:2px;font-family:'DM Mono',monospace;font-size:10px;">
+          <option value="0">☀️ Sol</option>
+          <option value="3">☁️ Nublado</option>
+          <option value="61">🌧 Chuva</option>
+          <option value="95">⛈ Trovoada</option>
+        </select>
+        <button onclick="setManualWeather()" style="background:var(--gold);color:var(--black);border:none;padding:8px 12px;border-radius:2px;font-family:'DM Mono',monospace;font-size:10px;cursor:pointer;letter-spacing:1px;">OK</button>
+      </div></div>`;
+  }
+}
+
+function setManualWeather() {
+  const temp = parseInt(document.getElementById('temp-input').value) || 25;
+  const code = parseInt(document.getElementById('cond-input').value);
+  weatherData = { city:'Manual', state:'', temp, feels:temp, code };
+  document.getElementById('weather-container').innerHTML = `<div class="weather-widget">
+    <div class="weather-icon">${WEATHER_ICONS[code]||'🌡'}</div>
+    <div class="weather-info">
+      <div class="weather-city">Manual</div>
+      <div class="weather-temp">${temp}°C</div>
+      <div class="weather-desc">${WEATHER_DESC[code]||'Condição definida'}</div>
+    </div></div>`;
+  updateGenerateBtn();
+}
+
+async function generateOutfit() {
+  if (!weatherData || !selectedOccasion) return;
+  const btn = document.getElementById('generate-btn');
+  const resultEl = document.getElementById('ia-result');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btn.textContent = 'ANALISANDO...';
+  resultEl.innerHTML = '';
+
+  const filtered = OUTFITS.filter(o => o.occasions.includes(selectedOccasion));
+  const outfitList = filtered.map(o =>
+    `ID:${o.id} | "${o.styleName} — ${o.title}" | Estilos: ${o.styles.join(', ')} | Peças: ${o.pieces.map(p=>p.code+'('+p.desc+')').join('; ')}`
+  ).join('\n');
+
+  const isHot = weatherData.temp >= 28;
+  const isCold = weatherData.temp <= 18;
+  const isRainy = [51,53,55,61,63,65,80,81,82,95,96,99].includes(weatherData.code);
+  const tempCtx = isHot ? 'quente (acima de 28°C), preferir shorts e peças leves' :
+                  isCold ? 'frio (abaixo de 18°C), preferir calças e camadas' :
+                  'temperatura agradável (18-28°C)';
+
+  const prompt = `Você é consultor de moda pessoal especializado em streetwear. Seu cliente é Marcos, 1.80m, 88kg.
+
+CLIMA: ${weatherData.temp}°C, sensação ${weatherData.feels}°C, ${WEATHER_DESC[weatherData.code]||''} em ${weatherData.city}. Clima ${tempCtx}${isRainy ? '. CHOVENDO — evitar Campus camurça (T5) e cargo aberto.' : ''}.
+
+OCASIÃO: ${OCCASION_NAMES[selectedOccasion]}
+
+OUTFITS DISPONÍVEIS:
+${outfitList}
+
+Escolha o melhor outfit para o clima e ocasião. Se quente: prefira shorts. Se frio: prefira calças. Se chuva: evite T5.
+Responda SOMENTE em JSON válido sem markdown:
+{"outfit_id":<número>,"reasoning":"<justificativa 2-3 frases em pt-BR, tom de consultor confiante, mencione o clima e a ocasião>"}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 500,
+        messages: [{ role:'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = (data.content||[]).map(i=>i.text||'').join('');
+    let parsed;
+    try { parsed = JSON.parse(raw.replace(/```json|```/g,'').trim()); }
+    catch { throw new Error('Resposta inválida da IA'); }
+    const outfit = OUTFITS.find(o => o.id === parsed.outfit_id);
+    if (!outfit) throw new Error('Outfit não encontrado');
+    renderIAResult(outfit, parsed.reasoning);
+  } catch(err) {
+    resultEl.innerHTML = `<div class="ia-error">⚠ ${err.message||'Erro ao consultar IA. Tente novamente.'}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = 'SUGERIR OUTRO';
+    updateGenerateBtn();
+  }
+}
+
+function renderIAResult(outfit, reasoning) {
+  const resultEl = document.getElementById('ia-result');
+  const tags = outfit.styles.map(s=>`<span class="tag ${TAG_CLASS[s]||''}">${s}</span>`).join('');
+  const photos = outfit.pieces.map(p => {
+    const photo = photoCache[p.code];
+    return `<div class="result-photo">${photo?`<img src="${photo}" alt="${p.code}">`:`<span class="result-photo-code">${p.code}</span>`}</div>`;
+  }).join('');
+  const pieceRows = outfit.pieces.map(p=>`
+    <div class="result-piece-row">
+      <span class="piece-type">${p.type}</span>
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--gold);letter-spacing:1px;">${p.code}</span>
+      <span style="font-size:11px;color:var(--white-dim);line-height:1.5;">${p.desc}</span>
+    </div>`).join('');
+  resultEl.innerHTML = `<div class="result-card">
+    <div class="result-hero">
+      <div class="result-label">✦ Outfit recomendado para hoje</div>
+      <div class="result-number">${String(outfit.id).padStart(2,'0')}</div>
+      <div class="result-style">${outfit.styleName}</div>
+      <div class="result-title">${outfit.title}</div>
+      <div class="result-tags">${tags}</div>
+      <div class="result-photos">${photos}</div>
+    </div>
+    <div class="ai-reasoning">
+      <div class="ai-reasoning-label">✦ Por que hoje</div>
+      <div class="ai-text">${reasoning}</div>
+    </div>
+    <div class="result-pieces">${pieceRows}</div>
+  </div>`;
+  setTimeout(()=>resultEl.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+
+init();
+</script>
+</body>
+</html>
