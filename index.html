@@ -1147,17 +1147,17 @@ Responda SOMENTE em JSON válido sem markdown:
 {"outfit_id":<número>,"reasoning":"<justificativa 2-3 frases em pt-BR, tom de consultor confiante, mencione o clima e a ocasião>"}`;
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch('/.netlify/functions/claude', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
-        max_tokens: 500,
-        messages: [{ role:'user', content: prompt }]
-      })
+      body: JSON.stringify({ prompt })
     });
+    if (!res.ok) {
+      const errData = await res.json().catch(()=>({}));
+      throw new Error(errData.error || `Erro ${res.status}`);
+    }
     const data = await res.json();
-    const raw = (data.content||[]).map(i=>i.text||'').join('');
+    const raw = data.text || '';
     let parsed;
     try { parsed = JSON.parse(raw.replace(/```json|```/g,'').trim()); }
     catch { throw new Error('Resposta inválida da IA'); }
